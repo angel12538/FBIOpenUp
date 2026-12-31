@@ -1,4 +1,5 @@
 ﻿using ChaCustom;
+using Extension;
 using HarmonyLib;
 using Studio;
 using System;
@@ -9,6 +10,7 @@ namespace KK_FBIOpenUp {
         #region 繪製圖標
         [HarmonyPostfix, HarmonyPatch(typeof(CharaList), "InitCharaList")]
         public static void InitCharaListPostfix(CharaList __instance) {
+            KK_FBIOpenUp.EnsureSampleCharaLoaded();
             bool flag = string.Equals(__instance.name, "00_Female") == (SampleChara.chaFile.parameter.sex == 1);
             if (KoikatuHelper.TryGetPluginInstance("com.jim60105.kk.studioallgirlsplugin")) { flag = true; }
             if (flag && null == UnityEngine.GameObject.Find($"StudioScene/Canvas Main Menu/01_Add/{__instance.name}/redBagBtn")) {

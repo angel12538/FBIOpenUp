@@ -12,7 +12,7 @@
       TargetKind="Dll"
       OutputFile="$(BaseOutputPath)\$(AssemblyName).dll"
       Wildcards="true"
-      LibraryPath="C:\illusion\Koikatu\BepInEx\core;C:\illusion\KoikatsuSunshine\BepInEx\core;C:\illusion\Koikatu\CharaStudio_Data\Managed;C:\illusion\KoikatsuSunshine\KoikatsuSunshine_Data\Managed"
+      LibraryPath="$(KKSGameDir)\BepInEx\core;$(KKSGameDir)\BepInEx\plugins\KKS_BepisPlugins;$(KKSGameDir)\KoikatsuSunshine_Data\Managed"
   />
 
   </Target>

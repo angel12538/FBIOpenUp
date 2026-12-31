@@ -84,7 +84,6 @@ namespace FBIOpenUp {
 
             Sample_chara = Config.Bind<string>("Config", "Sample chara", "", "Leave blank to use my default loli, or use paths like UserData/chara/female/*.png");
             Sample_chara.SettingChanged += SetCharaPath;
-            SetCharaPath(null, null);
 
             Change_rate = Config.Bind<float>("Config", "Change rate", 0.77f, "Proportion of change from original character to sample character, 1 is completely changed");
             Change_rate.SettingChanged += ChangeRate;
@@ -119,23 +118,29 @@ namespace FBIOpenUp {
             _isenabled = b;
             Enable.Value = b;
         }
+        internal static void EnsureSampleCharaLoaded() {
+            if (SampleChara.chaFile == null) {
+                SetCharaPath(null, null);
+            }
+        }
         internal static void SetCharaPath(object sender, EventArgs e) {
-            try {
-                string sampleCharaPath = Path.GetFullPath(Sample_chara.Value);
-                using (FileStream fileStream = new FileStream(sampleCharaPath, FileMode.Open, FileAccess.Read)) {
-                    Patches.LoadSampleChara(fileStream);
+            if (!string.IsNullOrWhiteSpace(Sample_chara.Value)) {
+                try {
+                    string sampleCharaPath = Path.GetFullPath(Sample_chara.Value);
+                    using (FileStream fileStream = new FileStream(sampleCharaPath, FileMode.Open, FileAccess.Read)) {
+                        Patches.LoadSampleChara(fileStream);
+                    }
+                    Logger.LogDebug($@"Load path: {sampleCharaPath}");
+                    return;
+                } catch (Exception ex) {
+                    Logger.LogWarning($"Failed to load Sample chara '{Sample_chara.Value}', falling back to default chara: {ex.Message}");
                 }
-                Logger.LogDebug($@"Load path: {sampleCharaPath}");
-            } catch (Exception) {
-                Logger.LogDebug("Use default chara");
-                Logger.LogDebug("FBI! Open Up!");
-                Assembly ass = Assembly.GetExecutingAssembly();
-                using (Stream stream = ass.GetManifestResourceStream("FBIOpenUp.Resources.sample_chara.png")) {
-                    Patches.LoadSampleChara(stream);
-                }
-                Logger.LogWarning(@"If you see Sideloader related errors above, don't worry.
-Sample Chara is made in a vanilla environment and does NOT contain any ExtendedSaveData.");
-                Logger.LogDebug("An error occurred while Sideloader reads the vanilla file. I have nothing to say.");
+            }
+            Logger.LogDebug("Use default chara");
+            Logger.LogDebug("FBI! Open Up!");
+            Assembly ass = Assembly.GetExecutingAssembly();
+            using (Stream stream = ass.GetManifestResourceStream("FBIOpenUp.Resources.sample_chara.png")) {
+                Patches.LoadSampleChara(stream);
             }
         }
     }
@@ -362,6 +367,8 @@ Sample Chara is made in a vanilla environment and does NOT contain any ExtendedS
             if (Hooks.BlockChanging || null == chaCtrl || null == chaCtrl.chaFile || FBIOpenUp.Effect_on_ABMX.Value) {
                 return;
             }
+
+            FBIOpenUp.EnsureSampleCharaLoaded();
 
             if (chaCtrl.chaFile.parameter.sex != SampleChara.chaFile.parameter.sex) {
                 Logger.LogInfo("Skip changing because of wrong sex.");

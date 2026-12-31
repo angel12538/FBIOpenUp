@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Target Name="ILRepacker" AfterTargets="Build;Rebuild">
+    <ItemGroup>
+      <InputAssemblies Include="$(OutputPath)KK_FBIOpenUp.dll" />
+      <InputAssemblies Include="$(OutputPath)UIUtility.dll" />
+      <_RawLibDirs Include="@(ReferencePath->'%(RootDir)%(Directory)')" />
+    </ItemGroup>
+    <RemoveDuplicates Inputs="@(_RawLibDirs)">
+      <Output TaskParameter="Filtered" ItemName="_UniqueLibDirs" />
+    </RemoveDuplicates>
+    <ILRepack
+      Parallel="true"
+      InputAssemblies="@(InputAssemblies)"
+      TargetKind="Dll"
+      OutputFile="$(BaseOutputPath)KK_FBIOpenUp.dll"
+      LibraryPath="@(_UniqueLibDirs)"
+    />
+  </Target>
+</Project>

@@ -1,0 +1,8 @@
+bin/
+obj/
+.vs/
+packages/
+*.user
+Directory.Build.props.user
+*.dll
+*.pdb
